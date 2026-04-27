@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TUESAG Dashboard</title>
+
+  <!-- ✅ FIX: MOBILE VIEW -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body { margin:0; font-family:Arial; background:#eef2f7; padding-bottom:70px; }
+
+    header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:15px;
+      background:#001f3f;
+      color:white;
+    }
+
+    .container { max-width:500px; margin:auto; padding:15px; }
+
+    .card {
+      background:white;
+      border-radius:12px;
+      padding:15px;
+      margin-bottom:15px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .stats { display:flex; gap:10px; }
+
+    .stat-box {
+      flex:1;
+      background:#001f3f;
+      color:white;
+      padding:15px;
+      border-radius:10px;
+      text-align:center;
+    }
+
+    input {
+      width:100%;
+      padding:10px;
+      margin:5px 0;
+      border-radius:6px;
+      border:1px solid #ccc;
+    }
+
+    button {
+      padding:10px;
+      border:none;
+      background:#001f3f;
+      color:white;
+      border-radius:6px;
+      cursor:pointer;
+      width:100%;
+      margin-top:5px;
+    }
+
+    .delete {
+      background:red;
+      margin-top:8px;
+    }
+
+    .post {
+      border-bottom:1px solid #eee;
+      padding:10px 0;
+    }
+
+    img {
+      width:100%;
+      border-radius:8px;
+      margin-top:8px;
+    }
+
+    .back {
+      background:none;
+      border:none;
+      color:white;
+      font-size:18px;
+      cursor:pointer;
+    }
+
+    /* ✅ FIX: NAV SIZE */
+    .bottom-nav {
+      position:fixed;
+      bottom:0;
+      width:100%;
+      background:white;
+      display:flex;
+      justify-content:space-around;
+      padding:10px 0;
+      box-shadow:0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    .bottom-nav a {
+      text-decoration:none;
+      color:#777;
+      font-size:14px;
+      text-align:center;
+    }
+
+    .bottom-nav a.active {
+      color:#001f3f;
+      font-weight:bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <button class="back" onclick="history.back()">⬅️</button>
+  <h3>📊 Dashboard</h3>
+  <button onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+  <!-- STATS -->
+  <div class="card">
+    <h3>Overview</h3>
+    <div class="stats">
+      <div class="stat-box">
+        <h2 id="totalPosts">0</h2>
+        <small>Posts</small>
+      </div>
+
+      <div class="stat-box">
+        <h2 id="withImages">0</h2>
+        <small>Images</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="card">
+    <h3>➕ Create Post</h3>
+
+    <input id="title" placeholder="Title">
+    <input id="description" placeholder="Description">
+    <input type="file" id="file">
+
+    <button onclick="uploadPost()">Upload</button>
+    <p id="msg"></p>
+  </div>
+
+  <!-- POSTS -->
+  <div class="card">
+    <h3>Recent Posts</h3>
+    <div id="recent"></div>
+  </div>
+
+</div>
+
+<!-- ✅ FIX: NAVIGATION -->
+<div class="bottom-nav">
+  <a href="/index.html">🏠<br>Home</a>
+  <a href="/dashboard.html" class="active">📊<br>Dashboard</a>
+  <a href="/archive.html">📚<br>Archive</a>
+  <a href="/about.html">ℹ️<br>About</a>
+</div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+const supabase = createClient(
+  "https://ssdpsqttmcamkpvbufqm.supabase.co",
+  "YOUR_KEY",
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
+);
+
+// LOGIN
+const { data } = await supabase.auth.getSession();
+if (!data?.session) window.location.href = "/login.html";
+
+// LOGOUT
+window.logout = async () => {
+  await supabase.auth.signOut();
+  window.location.href = "/login.html";
+};
+
+// UPLOAD
+window.uploadPost = async () => {
+  const title = document.getElementById("title").value;
+  const description = document.getElementById("description").value;
+  const file = document.getElementById("file").files[0];
+  const msg = document.getElementById("msg");
+
+  if (!title || !description) {
+    msg.innerText = "Fill all fields";
+    return;
+  }
+
+  let image_url = "";
+
+  if (file) {
+    const fileName = Date.now() + "_" + file.name;
+
+    const { error: uploadError } = await supabase.storage
+      .from("images")
+      .upload(fileName, file);
+
+    if (uploadError) {
+      msg.innerText = uploadError.message;
+      return;
+    }
+
+    const { data } = supabase.storage
+      .from("images")
+      .getPublicUrl(fileName);
+
+    image_url = data.publicUrl;
+  }
+
+  const { error } = await supabase.from("events").insert([
+    { title, description, image_url, created_at: new Date() }
+  ]);
+
+  if (error) msg.innerText = error.message;
+  else location.reload();
+};
+
+// DELETE
+window.deletePost = async (id) => {
+  if (!confirm("Delete this post?")) return;
+  await supabase.from("events").delete().eq("id", id);
+  location.reload();
+};
+
+// LOAD
+async function load() {
+  const { data } = await supabase.from("events").select("*").order("created_at", { ascending:false });
+
+  if (!data) return;
+
+  document.getElementById("totalPosts").innerText = data.length;
+  document.getElementById("withImages").innerText = data.filter(p => p.image_url).length;
+
+  const box = document.getElementById("recent");
+  box.innerHTML = "";
+
+  data.forEach(p => {
+    box.innerHTML += `
+      <div class="post">
+        <strong>${p.title}</strong>
+        <p>${p.description}</p>
+        ${p.image_url ? `<img src="${p.image_url}">` : ""}
+        <button class="delete" onclick="deletePost(${p.id})">Delete</button>
+      </div>
+    `;
+  });
+}
+
+load();
+</script>
+
+</body>
+</html>

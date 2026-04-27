@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TUESAG Feed</title>
+
+  <!-- ✅ FIX: MOBILE VIEW -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin:0;
+      font-family:Arial;
+      background:#eef2f7;
+      padding-bottom:70px;
+    }
+
+    header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:15px;
+      background:#001f3f;
+      color:white;
+    }
+
+    header .left, header .right {
+      display:flex;
+      gap:10px;
+    }
+
+    button {
+      background:none;
+      border:none;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+    }
+
+    .container {
+      max-width:500px;
+      margin:auto;
+      padding:15px;
+    }
+
+    .post {
+      background:white;
+      border-radius:12px;
+      margin-bottom:20px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.05);
+      overflow:hidden;
+      cursor:pointer;
+    }
+
+    .post img { width:100%; }
+
+    .content { padding:12px; }
+
+    .action-btn {
+      margin-top:8px;
+      padding:6px 10px;
+      border:none;
+      border-radius:6px;
+      color:white;
+      cursor:pointer;
+      margin-right:5px;
+    }
+
+    .edit-btn { background:#007bff; }
+    .delete-btn { background:red; }
+    .save-btn { background:green; }
+    .cancel-btn { background:gray; }
+
+    input, textarea {
+      width:100%;
+      margin-top:5px;
+      padding:8px;
+      border-radius:6px;
+      border:1px solid #ccc;
+    }
+
+    /* ✅ FIX: NAV */
+    .bottom-nav {
+      position:fixed;
+      bottom:0;
+      width:100%;
+      background:white;
+      display:flex;
+      justify-content:space-around;
+      padding:10px 0;
+      box-shadow:0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    .bottom-nav a {
+      text-decoration:none;
+      color:#777;
+      font-size:14px;
+      text-align:center;
+    }
+
+    .bottom-nav a.active {
+      color:#001f3f;
+      font-weight:bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="left">
+    <button onclick="goHome()">🏠</button>
+  </div>
+
+  <h3>📢 TUESAG</h3>
+
+  <div class="right">
+    <button onclick="openArchive()">📚</button>
+    <button onclick="openDashboard()">📊</button>
+    <button onclick="logout()">🚪</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="feed"></div>
+</div>
+
+<!-- ✅ FIXED NAV -->
+<div class="bottom-nav">
+  <a href="/feed.html" class="active">🏠<br>Feed</a>
+  <a href="/archive.html">📚<br>Archive</a>
+  <a href="/dashboard.html">📊<br>Dashboard</a>
+  <a href="/about.html">ℹ️<br>About</a>
+</div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+const supabase = createClient(
+  "https://ssdpsqttmcamkpvbufqm.supabase.co",
+  "YOUR_KEY",
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
+);
+
+const feedBox = document.getElementById("feed");
+
+// AUTH
+async function getUser() {
+  const { data: { session } } = await supabase.auth.getSession();
+
+  if (!session) {
+    window.location.href = "/login.html";
+    return null;
+  }
+
+  return session.user;
+}
+
+// NAV
+window.goHome = () => window.location.href = "/index.html";
+window.openArchive = () => window.location.href = "/archive.html";
+window.openDashboard = () => window.location.href = "/dashboard.html";
+
+// LOGOUT
+window.logout = async () => {
+  await supabase.auth.signOut();
+  window.location.href = "/login.html";
+};
+
+// DELETE
+window.deletePost = async (id) => {
+  if (!confirm("Delete this post?")) return;
+  await supabase.from("events").delete().eq("id", id);
+  loadFeed();
+};
+
+// EDIT
+window.editPost = (id, title, desc) => {
+  const container = document.getElementById("post-" + id);
+
+  container.innerHTML = `
+    <div class="content">
+      <input id="edit-title-${id}" value="${title}">
+      <textarea id="edit-desc-${id}">${desc}</textarea>
+      <button class="action-btn save-btn" onclick="savePost(${id})">Save</button>
+      <button class="action-btn cancel-btn" onclick="loadFeed()">Cancel</button>
+    </div>
+  `;
+};
+
+// SAVE
+window.savePost = async (id) => {
+  const title = document.getElementById("edit-title-" + id).value;
+  const description = document.getElementById("edit-desc-" + id).value;
+
+  await supabase.from("events").update({ title, description }).eq("id", id);
+  loadFeed();
+};
+
+// LOAD
+async function loadFeed() {
+  const user = await getUser();
+  if (!user) return;
+
+  const isAdmin = user.email === "mohammedmuta48@gmail.com";
+
+  const { data } = await supabase
+    .from("events")
+    .select("*")
+    .order("created_at", { ascending:false });
+
+  feedBox.innerHTML = "";
+
+  data.forEach(post => {
+    const div = document.createElement("div");
+    div.className = "post";
+    div.id = "post-" + post.id;
+
+    div.addEventListener("click", (e) => {
+      if (e.target.classList.contains("action-btn")) return;
+      window.location.href = "/event.html?id=" + post.id;
+    });
+
+    div.innerHTML = `
+      ${post.image_url ? `<img src="${post.image_url}">` : ""}
+      <div class="content">
+        <strong>${post.title}</strong>
+        <p>${post.description}</p>
+        ${
+          isAdmin ? `
+            <button class="action-btn edit-btn" onclick="editPost(${post.id}, \`${post.title}\`, \`${post.description}\`)">Edit</button>
+            <button class="action-btn delete-btn" onclick="deletePost(${post.id})">Delete</button>
+          ` : ""
+        }
+      </div>
+    `;
+
+    feedBox.appendChild(div);
+  });
+}
+
+loadFeed();
+</script>
+
+</body>
+</html>

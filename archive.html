@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TUESAG Archive</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body { margin:0; font-family:Arial; background:#eef2f7; padding-bottom:70px; }
+
+    header {
+      display:flex;
+      justify-content:space-between;
+      padding:15px;
+      background:#001f3f;
+      color:white;
+    }
+
+    .container { max-width:500px; margin:auto; padding:15px; }
+
+    .card {
+      background:white;
+      border-radius:14px;
+      padding:15px;
+      margin-bottom:12px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    input, select {
+      width:100%;
+      padding:12px;
+      margin-top:8px;
+      border-radius:10px;
+      border:1px solid #ddd;
+    }
+
+    button {
+      padding:10px;
+      margin-top:10px;
+      width:100%;
+      border:none;
+      border-radius:10px;
+      background:#001f3f;
+      color:white;
+      cursor:pointer;
+    }
+
+    .file {
+      background:#f9fbff;
+      border-radius:10px;
+      padding:12px;
+      margin-bottom:8px;
+    }
+
+    .course-title {
+      font-size:13px;
+      color:#666;
+    }
+
+    .no-results {
+      text-align:center;
+      padding:30px;
+      color:#777;
+    }
+
+    .bottom-nav {
+      position:fixed;
+      bottom:0;
+      width:100%;
+      background:white;
+      display:flex;
+      justify-content:space-around;
+      padding:10px 0;
+      box-shadow:0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    .bottom-nav a {
+      text-decoration:none;
+      color:#777;
+      font-size:14px;
+      text-align:center;
+    }
+
+    .bottom-nav a.active {
+      color:#001f3f;
+      font-weight:bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <button onclick="history.back()">⬅️</button>
+  <h3>📚 Archive</h3>
+  <button onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+  <!-- SEARCH -->
+  <div class="card">
+    <input id="category" placeholder="Category (e.g. Midsem, Endsem, Quiz)">
+  </div>
+
+  <!-- ADMIN UPLOAD -->
+  <div id="uploadBox" class="card" style="display:none;">
+    <h3>Upload Course</h3>
+
+    <input id="title" placeholder="Paper Title (e.g. Midsem 2023)">
+    <input id="year" placeholder="Year">
+
+    <input id="course_title" placeholder="Course Title (e.g. Circuit Theory)">
+    <input id="course_code" placeholder="Course Code (e.g. EEG 201)">
+
+    <select id="department">
+      <option value="">Department</option>
+      <option>Electrical Engineering</option>
+      <option>Civil Engineering</option>
+      <option>Mechanical Engineering</option>
+      <option>Biomedical Engineering</option>
+      <option>Water and Sanitation Engineering</option>
+    </select>
+
+    <select id="program">
+      <option value="">Program</option>
+      <option>BTech</option>
+      <option>HND</option>
+      <option>PART-Time</option>
+    </select>
+
+    <select id="level">
+      <option value="">Level</option>
+      <option>100</option>
+      <option>200</option>
+      <option>300</option>
+      <option>400</option>
+    </select>
+
+    <input type="file" id="file">
+    <button onclick="upload()">Upload</button>
+    <p id="msg"></p>
+  </div>
+
+  <!-- FILE LIST -->
+  <div id="list"></div>
+
+</div>
+
+<div class="bottom-nav">
+  <a href="/index.html">🏠<br>Home</a>
+  <a href="/dashboard.html">📊<br>Dashboard</a>
+  <a href="/archive.html" class="active">📚<br>Archive</a>
+</div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+const supabase = createClient("https://ssdpsqttmcamkpvbufqm.supabase.co","YOUR_KEY");
+
+// AUTH
+const { data } = await supabase.auth.getSession();
+const user = data?.session?.user;
+
+if (!user) window.location.href = "/login.html";
+
+// ADMIN
+if (user.email === "mohammedmuta48@gmail.com") {
+  document.getElementById("uploadBox").style.display = "block";
+}
+
+// LOAD FILES
+async function loadFiles(){
+  const search = document.getElementById("search").value.toLowerCase();
+  const box = document.getElementById("list");
+
+  box.innerHTML = "Loading...";
+
+  const { data } = await supabase.from("archive").select("*");
+
+  if (!data || data.length === 0){
+    box.innerHTML = `<div class="no-results">No files yet</div>`;
+    return;
+  }
+
+  const filtered = data.filter(f =>
+    (f.course_title || "").toLowerCase().includes(search) ||
+    (f.course_code || "").toLowerCase().includes(search) ||
+    (f.title || "").toLowerCase().includes(search)
+  );
+
+  if (filtered.length === 0){
+    box.innerHTML = `<div class="no-results">No results found</div>`;
+    return;
+  }
+
+  // GROUPING
+  const grouped = {};
+
+  filtered.forEach(f => {
+    const key = f.course_code || "Other";
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(f);
+  });
+
+  box.innerHTML = "";
+
+  for (let code in grouped) {
+    const course = grouped[code];
+
+    box.innerHTML += `
+      <div class="card">
+        <h3>${code}</h3>
+        <div class="course-title">${course[0].course_title}</div>
+      </div>
+    `;
+
+    course.forEach(f => {
+      box.innerHTML += `
+        <div class="file">
+          <strong>${f.title}</strong> (${f.year})<br>
+          <a href="${f.file_url}" target="_blank">📥 Download</a>
+        </div>
+      `;
+    });
+  }
+}
+
+// UPLOAD
+window.upload = async () => {
+  const title = document.getElementById("title").value;
+  const year = document.getElementById("year").value;
+  const course_title = document.getElementById("course_title").value;
+  const category = document.getElementById("category").value;
+  const department = document.getElementById("department").value;
+  const program = document.getElementById("program").value;
+  const level = document.getElementById("level").value;
+  const file = document.getElementById("file").files[0];
+  const msg = document.getElementById("msg");
+
+  if (!title || !year || !course_title || !course_code || !category || !file){
+    msg.innerText = "Fill all fields";
+    return;
+  }
+
+  msg.innerText = "Checking...";
+
+  // DUPLICATE CHECK
+  const { data: existing } = await supabase
+    .from("archive")
+    .select("*")
+    .eq("course_code", course_code)
+    .eq("year", year);
+
+  if (existing.length > 0){
+    msg.innerText = "Already uploaded for this course & year";
+    return;
+  }
+
+  msg.innerText = "Uploading...";
+
+  const fileName = Date.now() + "_" + file.name;
+
+  const { error } = await supabase.storage
+    .from("past-questions")
+    .upload(fileName, file);
+
+  if (error){
+    msg.innerText = error.message;
+    return;
+  }
+
+  const { data } = supabase.storage
+    .from("past-questions")
+    .getPublicUrl(fileName);
+
+  await supabase.from("archive").insert([
+  {
+    title,
+    year,
+    course_title,
+    course_code,
+    category,
+    department,
+    program,
+    level,
+    file_url: data.publicUrl
+  }
+]);
+
+  msg.innerText = "Uploaded!";
+  setTimeout(()=>location.reload(),800);
+};
+
+window.logout = async () => {
+  await supabase.auth.signOut();
+  window.location.href = "/login.html";
+};
+
+loadFiles();
+</script>
+
+</body>
+</html>

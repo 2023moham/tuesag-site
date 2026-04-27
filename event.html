@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Event</title>
+
+  <style>
+    body { margin:0; font-family:Arial; background:#eef2f7; }
+
+    header {
+      display:flex;
+      justify-content:space-between;
+      padding:15px;
+      background:#001f3f;
+      color:white;
+    }
+
+    .container { max-width:500px; margin:auto; padding:15px; }
+
+    .card {
+      background:white;
+      border-radius:12px;
+      padding:15px;
+    }
+
+    img { width:100%; border-radius:10px; }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h3>📢 Event</h3>
+  <button onclick="history.back()">Back</button>
+</header>
+
+<div class="container">
+  <div id="event"></div>
+</div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+const supabase = createClient(
+  "https://ssdpsqttmcamkpvbufqm.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNzZHBzcXR0bWNhbWtwdmJ1ZnFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4ODE4NTUsImV4cCI6MjA5MjQ1Nzg1NX0.8azJbA073mPCwPl4jDpKbaxfCr6wZU3n3sJpl16Tf2g"
+);
+
+// LOGIN CHECK
+const { data } = await supabase.auth.getSession();
+if (!data?.session) window.location.href = "login.html";
+
+// GET ID
+const id = new URLSearchParams(window.location.search).get("id");
+
+// LOAD EVENT
+const { data: event, error } = await

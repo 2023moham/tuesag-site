@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TUESAG Platform</title>
+
+  <!-- ✅ FIX: MOBILE VIEW -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background:
+        linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)),
+        url('./bg2.jpg') no-repeat center center/cover;
+      color:white;
+      padding-bottom:70px;
+    }
+
+    header {
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:10px;
+      background:#001f3f;
+      padding:15px;
+    }
+
+    .logo { width:45px; }
+
+    .container {
+      max-width:900px;
+      margin:60px auto;
+      text-align:center;
+      padding:20px;
+    }
+
+    .card {
+      background:rgba(0,0,0,0.6);
+      padding:40px 25px;
+      border-radius:15px;
+      backdrop-filter: blur(6px);
+    }
+
+    h1 {
+      font-size:28px;
+      margin-bottom:15px;
+    }
+
+    .highlight {
+      color:#00d4ff;
+    }
+
+    p {
+      color:#ddd;
+      margin-bottom:20px;
+      font-size:15px;
+      line-height:1.6;
+    }
+
+    .strong {
+      font-weight:bold;
+      color:white;
+    }
+
+    .btn {
+      display:block;
+      width:260px;
+      margin:12px auto;
+      padding:15px;
+      border-radius:10px;
+      text-decoration:none;
+      font-weight:bold;
+    }
+
+    .btn-primary {
+      background:#001f3f;
+      color:white;
+    }
+
+    .btn-secondary {
+      background:white;
+      color:#001f3f;
+    }
+
+    footer {
+      text-align:center;
+      margin-top:40px;
+      color:#ccc;
+      font-size:14px;
+    }
+
+    /* ANIMATION */
+    .animate-text {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: softFade 1.2s ease-out forwards;
+      animation-delay: 1.2s;
+    }
+
+    @keyframes softFade {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ✅ FIX: NAV */
+    .bottom-nav {
+      position:fixed;
+      bottom:0;
+      width:100%;
+      background:white;
+      display:flex;
+      justify-content:space-around;
+      padding:10px 0;
+      box-shadow:0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    .bottom-nav a {
+      text-decoration:none;
+      color:#777;
+      font-size:14px;
+      text-align:center;
+    }
+
+    .bottom-nav a.active {
+      color:#001f3f;
+      font-weight:bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <img src="./logo.png" class="logo">
+  <h2>TUESAG</h2>
+</header>
+
+<div class="container">
+  <div class="card">
+
+    <h1>Welcome to <span class="highlight">TUESAG</span> 🚀</h1>
+
+    <p>
+      This isn’t just a platform — it’s your <span class="strong">academic advantage</span>.
+    </p>
+
+    <p>
+      Everything you need, from <span class="strong">past questions</span> to
+      <span class="strong">real-time updates</span>, all in one place.
+    </p>
+
+    <p class="strong">
+      If you’re serious about winning, you’re in the right place.
+    </p>
+
+    <p class="animate-text" style="
+      margin-top:15px;
+      font-size:13px;
+      color:#bbb;
+      font-style:italic;
+      letter-spacing:0.5px;
+    ">
+      Under the Safo–Yeboah Administration<br>
+      Academic Year 2025/2026<br>
+      Reaching Out for Development
+    </p>
+
+    <a href="/login.html" class="btn btn-primary">🔐 Get Started</a>
+    <a href="/archive.html" class="btn btn-secondary">📚 Browse Resources</a>
+
+  </div>
+</div>
+
+<footer>
+  TUESAG © 2026 | Built for students
+</footer>
+
+<!-- ✅ FIXED NAV -->
+<div class="bottom-nav">
+  <a href="/index.html" class="active">🏠<br>Home</a>
+  <a href="/feed.html">📢<br>Feed</a>
+  <a href="/archive.html">📚<br>Archive</a>
+  <a href="/about.html">ℹ️<br>About</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>About TUESAG</title>
+
+  <style>
+    body {
+      margin:0;
+      font-family:Arial;
+      background:#eef2f7;
+      padding-bottom:90px;
+    }
+
+    header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:15px;
+      background:linear-gradient(135deg,#001f3f,#003366);
+      color:white;
+      box-shadow:0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .back {
+      background:none;
+      border:none;
+      color:white;
+      font-size:18px;
+      cursor:pointer;
+    }
+
+    .container {
+      max-width:500px;
+      margin:auto;
+      padding:20px;
+    }
+
+    .card {
+      background:white;
+      border-radius:18px;
+      padding:30px 20px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.08);
+      text-align:center;
+      position:relative;
+    }
+
+    .about-img {
+      width:130px;
+      height:130px;
+      border-radius:50%;
+      object-fit:cover;
+      object-position:center top;
+      border:5px solid white;
+      box-shadow:0 5px 15px rgba(0,0,0,0.2);
+      margin-top:-70px;
+      background:white;
+    }
+
+    h2 {
+      margin:10px 0 5px;
+      color:#001f3f;
+      font-size:20px;
+      font-weight:bold;
+    }
+
+    .role {
+      font-size:13px;
+      color:#888;
+      margin-bottom:10px;
+    }
+
+    .tag {
+      font-size:13px;
+      color:#555;
+      margin-bottom:15px;
+    }
+
+    .bio {
+      color:#444;
+      line-height:1.6;
+      font-size:14px;
+      margin-bottom:10px;
+    }
+
+    .highlight {
+      color:#001f3f;
+      font-weight:bold;
+    }
+
+    .contact {
+      margin-top:20px;
+      padding-top:15px;
+      border-top:1px solid #eee;
+      text-align:left;
+    }
+
+    .contact h4 {
+      margin-bottom:10px;
+      color:#001f3f;
+    }
+
+    .contact a {
+      display:block;
+      margin:8px 0;
+      text-decoration:none;
+      color:#333;
+      font-size:14px;
+      transition:0.2s;
+    }
+
+    .contact a:hover {
+      color:#001f3f;
+      transform:translateX(5px);
+    }
+
+    .whatsapp {
+      display:block;
+      margin-top:12px;
+      padding:12px;
+      background:#25D366;
+      color:white !important;
+      text-align:center;
+      border-radius:10px;
+      font-weight:bold;
+      text-decoration:none;
+      box-shadow:0 5px 12px rgba(0,0,0,0.2);
+    }
+
+    .whatsapp:hover {
+      background:#1ebe5d;
+    }
+
+    .float-ws {
+      position:fixed;
+      bottom:90px;
+      right:15px;
+      background:#25D366;
+      color:white;
+      width:55px;
+      height:55px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:24px;
+      box-shadow:0 6px 15px rgba(0,0,0,0.3);
+      text-decoration:none;
+      animation:pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform:scale(1); }
+      50% { transform:scale(1.1); }
+      100% { transform:scale(1); }
+    }
+
+    .bottom-nav {
+      position:fixed;
+      bottom:0;
+      width:100%;
+      background:white;
+      display:flex;
+      justify-content:space-around;
+      padding:10px 0;
+      box-shadow:0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    .bottom-nav a {
+      text-decoration:none;
+      color:#777;
+      font-size:12px;
+      text-align:center;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <button class="back" onclick="history.back()">⬅️</button>
+  <h3>About</h3>
+  <button onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+  <div class="card">
+
+    <img src="profile.jpg" class="about-img">
+
+    <h2>Mohammed Mutawachilu</h2>
+    <div class="role">TUESAG P.R.O • 2025/2026</div>
+    <div class="tag">TUESAG • Engineering Community • Innovation • Growth</div>
+
+    <!-- 🔥 SPICY BIO -->
+    <p class="bio">
+      This isn’t just <span class="highlight">TUESAG</span> — this is where engineers are built different.
+    </p>
+
+    <p class="bio">
+      From <span class="highlight">past questions</span> that save you hours,
+      to <span class="highlight">real-time updates</span> that keep you ahead,
+      everything here is designed for one thing — <span class="highlight">winning academically</span>.
+    </p>
+
+    <p class="bio">
+      No guesswork. No stress. Just <span class="highlight">access, clarity, and advantage</span>.
+    </p>
+
+    <p class="bio">
+      If you’re part of TUESAG, you’re not just studying…
+      you’re <span class="highlight">moving smarter than everyone else</span> 🚀
+    </p>
+
+    <p class="bio" style="margin-top:10px; font-style:italic;">
+      — Mohammed Mutawachilu, P.R.O
+    </p>
+
+    <!-- CONTACT -->
+    <div class="contact">
+      <h4>📞 Contact</h4>
+
+      <a href="tel:+233553322204">📱 055 332 2204</a>
+      <a href="mailto:mohammedmuta48@gmail.com">📧 mohammedmuta48@gmail.com</a>
+
+      <a href="https://wa.me/233553322204" class="whatsapp" target="_blank">
+        💬 Chat on WhatsApp
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FLOATING WHATSAPP -->
+<a href="https://wa.me/233553322204" class="float-ws" target="_blank">💬</a>
+
+<!-- NAV -->
+<div class="bottom-nav">
+  <a href="index.html">🏠<br>Home</a>
+  <a href="dashboard.html">📊<br>Dashboard</a>
+  <a href="archive.html">📚<br>Archive</a>
+  <a href="profile.html">👤<br>Profile</a>
+</div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+const supabase = createClient(
+  "https://ssdpsqttmcamkpvbufqm.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNzZHBzcXR0bWNhbWtwdmJ1ZnFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4ODE4NTUsImV4cCI6MjA5MjQ1Nzg1NX0.8azJbA073mPCwPl4jDpKbaxfCr6wZU3n3sJpl16Tf2g"
+);
+
+window.logout = async () => {
+  await supabase.auth.signOut();
+  window.location.href = "login.html";
+};
+</script>
+
+</body>
+</html>

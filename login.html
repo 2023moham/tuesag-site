@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TUESAG Login</title>
+
+  <style>
+    body {
+      margin:0;
+      font-family:Arial;
+      background:#f4f6f9;
+    }
+
+    header {
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:10px;
+      background:#001f3f;
+      color:white;
+      padding:15px;
+    }
+
+    .logo { width:45px; }
+
+    .box {
+      max-width:320px;
+      margin:60px auto;
+      background:white;
+      padding:25px;
+      border-radius:10px;
+      text-align:center;
+      box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    input, button {
+      width:100%;
+      padding:10px;
+      margin-bottom:10px;
+      border-radius:6px;
+      border:1px solid #ccc;
+    }
+
+    button {
+      background:#001f3f;
+      color:white;
+      border:none;
+      cursor:pointer;
+    }
+
+    #msg {
+      font-size:13px;
+      margin-top:5px;
+      color:red;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <img src="./logo.png" class="logo">
+  <h2>TUESAG</h2>
+</header>
+
+<div class="box">
+  <h3>Login / Create Account</h3>
+
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+
+  <button onclick="login()">Login</button>
+  <button onclick="signup()">Create Account</button>
+  <button onclick="resetPassword()">Forgot Password?</button>
+
+  <p id="msg"></p>
+</div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+// ✅ FIXED (SESSION PERSISTENCE)
+const supabase = createClient(
+  "https://ssdpsqttmcamkpvbufqm.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNzZHBzcXR0bWNhbWtwdmJ1ZnFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4ODE4NTUsImV4cCI6MjA5MjQ1Nzg1NX0.8azJbA073mPCwPl4jDpKbaxfCr6wZU3n3sJpl16Tf2g",
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
+);
+
+const msg = document.getElementById("msg");
+
+// 🔥 AUTO REDIRECT IF ALREADY LOGGED IN
+const { data: { session } } = await supabase.auth.getSession();
+if (session) {
+  window.location.href = "/feed.html";
+}
+
+// LOGIN
+window.login = async function () {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  if (!email || !password) {
+    msg.innerText = "Enter email and password";
+    return;
+  }
+
+  msg.innerText = "Logging in...";
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    msg.innerText = error.message;
+  } else {
+    // ✅ DELAY + CORRECT PATH
+    setTimeout(() => {
+      window.location.href = "/feed.html";
+    }, 600);
+  }
+};
+
+// SIGNUP
+window.signup = async function () {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  if (!email || !password) {
+    msg.innerText = "Enter email and password";
+    return;
+  }
+
+  const { error } = await supabase.auth.signUp({
+    email,
+    password
+  });
+
+  if (error) {
+    msg.innerText = error.message;
+  } else {
+    msg.innerText = "Account created! Check your email.";
+  }
+};
+
+// RESET PASSWORD
+window.resetPassword = async function () {
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    msg.innerText = "Enter your email first";
+    return;
+  }
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + "/reset.html"
+  });
+
+  if (error) {
+    msg.innerText = error.message;
+  } else {
+    msg.innerText = "Password reset link sent";
+  }
+};
+</script>
+
+</body>
+</html>

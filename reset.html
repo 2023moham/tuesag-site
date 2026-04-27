@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Reset Password</title>
+
+  <style>
+    body {
+      font-family:Arial;
+      background:#eef2f7;
+      text-align:center;
+      padding:40px;
+    }
+
+    .box {
+      max-width:300px;
+      margin:auto;
+      background:white;
+      padding:20px;
+      border-radius:10px;
+    }
+
+    input, button {
+      width:100%;
+      padding:10px;
+      margin-top:10px;
+    }
+
+    button {
+      background:#001f3f;
+      color:white;
+      border:none;
+      cursor:pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Set New Password</h2>
+
+  <input type="password" id="newPassword" placeholder="New password">
+  <button onclick="updatePassword()">Update Password</button>
+
+  <p id="msg"></p>
+</div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+const supabase = createClient(
+  "https://ssdpsqttmcamkpvbufqm.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNzZHBzcXR0bWNhbWtwdmJ1ZnFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4ODE4NTUsImV4cCI6MjA5MjQ1Nzg1NX0.8azJbA073mPCwPl4jDpKbaxfCr6wZU3n3sJpl16Tf2g"
+);
+
+window.updatePassword = async function () {
+  const password = document.getElementById("newPassword").value;
+  const msg = document.getElementById("msg");
+
+  if (!password) {
+    msg.innerText = "Enter a new password";
+    return;
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+
+  if (error) {
+    msg.innerText = error.message;
+  } else {
+    msg.innerText = "Password updated successfully!";
+    setTimeout(() => {
+      window.location.href = "login.html";
+    }, 2000);
+  }
+};
+</script>
+
+</body>
+</html>
